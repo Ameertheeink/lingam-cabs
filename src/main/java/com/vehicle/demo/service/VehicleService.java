@@ -24,8 +24,7 @@ public interface VehicleService {
     VehicleResponseDTO updateCurrentKmByVehicleNumber(String vehicleNumber,
                                        UpdateKmRequestDTO requestDTO);
 
-    void uploadDocument(String vehicleNumber, MultipartFile file);
-    byte[] getVehicleDocument(String vehicleNumber);
+
     VehicleResponseDTO updateVehicle(Long id, VehicleUpdateRequestDTO requestDTO);
     void deleteVehicle(Long id);
 

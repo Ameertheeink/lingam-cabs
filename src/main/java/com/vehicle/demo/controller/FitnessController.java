@@ -94,14 +94,25 @@ public class FitnessController {
     }
 
     // ✅ REMINDERS
+    // 🔔 Reminders
     @GetMapping("/reminders")
     public ResponseEntity<ApiResponse<List<FitnessReminderDTO>>> reminders(
-            @RequestParam(defaultValue = "10") int days) {
-
-        List<FitnessReminderDTO> list = fitnessService.getReminders(days);
+            @RequestParam(defaultValue = "7") int thresholdDays) {
 
         return ResponseEntity.ok(
-                new ApiResponse<>(true, "Reminder list fetched", list)
+                new ApiResponse<>(true, "Reminders",
+                        fitnessService.getReminders(thresholdDays))
+        );
+    }
+
+    // 🔥 Top Reminder
+    @GetMapping("/reminders/top")
+    public ResponseEntity<ApiResponse<FitnessReminderDTO>> topReminder(
+            @RequestParam(defaultValue = "7") int thresholdDays) {
+
+        return ResponseEntity.ok(
+                new ApiResponse<>(true, "Top Reminder",
+                        fitnessService.getTopReminder(thresholdDays))
         );
     }
 }

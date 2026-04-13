@@ -92,30 +92,30 @@ public class VehicleController {
     }
 
     // ✅ Upload Document
-    @PostMapping("/{vehicleNumber}/document")
-    public ResponseEntity<ApiResponse<Void>> uploadVehicleDocument(
-            @PathVariable String vehicleNumber,
-            @RequestParam("file") MultipartFile file) {
-
-        vehicleService.uploadDocument(vehicleNumber, file);
-
-        return ResponseEntity.ok(
-                new ApiResponse<>(true, "Document uploaded successfully", null)
-        );
-    }
+//    @PostMapping("/{vehicleNumber}/document")
+//    public ResponseEntity<ApiResponse<Void>> uploadVehicleDocument(
+//            @PathVariable String vehicleNumber,
+//            @RequestParam("file") MultipartFile file) {
+//
+//        vehicleService.uploadDocument(vehicleNumber, file);
+//
+//        return ResponseEntity.ok(
+//                new ApiResponse<>(true, "Document uploaded successfully", null)
+//        );
+//    }
 
     // ✅ Download Document
-    @GetMapping("/{vehicleNumber}/document")
-    public ResponseEntity<byte[]> downloadVehicleDocument(
-            @PathVariable String vehicleNumber) {
-
-        byte[] fileData = vehicleService.getVehicleDocument(vehicleNumber);
-
-        return ResponseEntity.ok()
-                .header("Content-Disposition", "attachment; filename=document.pdf")
-                .header("Content-Type", "application/pdf")
-                .body(fileData);
-    }
+//    @GetMapping("/{vehicleNumber}/document")
+//    public ResponseEntity<byte[]> downloadVehicleDocument(
+//            @PathVariable String vehicleNumber) {
+//
+//        byte[] fileData = vehicleService.getVehicleDocument(vehicleNumber);
+//
+//        return ResponseEntity.ok()
+//                .header("Content-Disposition", "attachment; filename=document.pdf")
+//                .header("Content-Type", "application/pdf")
+//                .body(fileData);
+//    }
 
     // ✅ Upload Images
     @PostMapping("/{id}/images")

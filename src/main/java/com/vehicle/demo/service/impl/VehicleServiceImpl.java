@@ -106,31 +106,8 @@ public class VehicleServiceImpl implements VehicleService {
 
         return vehicleMapper.toResponseDTO(updatedVehicle);
     }
-    @Override
-    public void uploadDocument(String vehicleNumber, MultipartFile file) {
 
-        Vehicle vehicle = vehicleRepository
-                .findByVehicleNumber(vehicleNumber)
-                .orElseThrow(() -> new RuntimeException("Vehicle not found"));
 
-        try {
-            vehicle.setDocument(file.getBytes());
-        } catch (Exception e) {
-            throw new RuntimeException("Error saving file", e);
-        }
-
-        vehicleRepository.save(vehicle);
-    }
-
-    @Override
-    public byte[] getVehicleDocument(String vehicleNumber) {
-
-        Vehicle vehicle = vehicleRepository
-                .findByVehicleNumber(vehicleNumber)
-                .orElseThrow(() -> new RuntimeException("Vehicle not found"));
-
-        return vehicle.getDocument();
-    }
     @Override
     public VehicleResponseDTO updateVehicle(Long id, VehicleUpdateRequestDTO requestDTO) {
 
@@ -138,12 +115,7 @@ public class VehicleServiceImpl implements VehicleService {
                 .orElseThrow(() -> new RuntimeException("Vehicle not found"));
 
         vehicle.setOwnerName(requestDTO.getOwnerName());
-        vehicle.setVehicleType(requestDTO.getVehicleType());
-        vehicle.setBrand(requestDTO.getBrand());
-        vehicle.setModel(requestDTO.getModel());
-        vehicle.setFuelType(requestDTO.getFuelType());
-        vehicle.setManufacturingYear(requestDTO.getManufacturingYear());
-        vehicle.setColor(requestDTO.getColor());
+
         vehicle.setCurrentKm(requestDTO.getCurrentKm());
         vehicle.setUpdatedBy(requestDTO.getUpdatedBy());
 

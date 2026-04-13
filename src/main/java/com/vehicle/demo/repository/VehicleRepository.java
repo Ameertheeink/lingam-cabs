@@ -17,8 +17,7 @@ public interface VehicleRepository extends JpaRepository<Vehicle, Long> {
         SELECT v FROM Vehicle v
         WHERE LOWER(v.vehicleNumber) LIKE LOWER(CONCAT('%', :keyword, '%'))
         OR LOWER(v.ownerName) LIKE LOWER(CONCAT('%', :keyword, '%'))
-        OR LOWER(v.brand) LIKE LOWER(CONCAT('%', :keyword, '%'))
-        OR LOWER(v.model) LIKE LOWER(CONCAT('%', :keyword, '%'))
+    
     """)
     Page<Vehicle> searchVehicles(String keyword, Pageable pageable);
 }

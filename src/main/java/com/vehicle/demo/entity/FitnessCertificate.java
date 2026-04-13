@@ -1,25 +1,24 @@
 package com.vehicle.demo.entity;
 
-
-
 import jakarta.persistence.*;
 import lombok.*;
-import org.antlr.v4.runtime.misc.NotNull;
-
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+
 @Entity
 @Getter
 @Setter
-@Table(name = "fitness_certificate",
-        uniqueConstraints = @UniqueConstraint(columnNames = "vehicleId"))
+@Table(name = "fitness_certificate")
 public class FitnessCertificate {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    private Long vehicleId;
+    // ✅ Proper relationship
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "vehicle_id", nullable = false)
+    private Vehicle vehicle;
 
     private LocalDate issueDate;
     private LocalDate expiryDate;
@@ -29,4 +28,9 @@ public class FitnessCertificate {
 
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
+
+    // ✅ Helper to get vehicleId directly
+    public Long getVehicleId() {
+        return vehicle != null ? vehicle.getId() : null;
+    }
 }

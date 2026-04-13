@@ -9,12 +9,7 @@ public class VehicleResponseDTO {
     private Long id;
     private String vehicleNumber;
     private String ownerName;
-    private String vehicleType;
-    private String brand;
-    private String model;
-    private String fuelType;
-    private Integer manufacturingYear;
-    private String color;
+
     private Integer currentKm;
     private LocalDateTime createdAt;
     private String mobileNumber;
@@ -51,53 +46,6 @@ public class VehicleResponseDTO {
         this.ownerName = ownerName;
     }
 
-    public String getVehicleType() {
-        return vehicleType;
-    }
-
-    public void setVehicleType(String vehicleType) {
-        this.vehicleType = vehicleType;
-    }
-
-    public String getBrand() {
-        return brand;
-    }
-
-    public void setBrand(String brand) {
-        this.brand = brand;
-    }
-
-    public String getModel() {
-        return model;
-    }
-
-    public void setModel(String model) {
-        this.model = model;
-    }
-
-    public String getFuelType() {
-        return fuelType;
-    }
-
-    public void setFuelType(String fuelType) {
-        this.fuelType = fuelType;
-    }
-
-    public Integer getManufacturingYear() {
-        return manufacturingYear;
-    }
-
-    public void setManufacturingYear(Integer manufacturingYear) {
-        this.manufacturingYear = manufacturingYear;
-    }
-
-    public String getColor() {
-        return color;
-    }
-
-    public void setColor(String color) {
-        this.color = color;
-    }
 
     public Integer getCurrentKm() {
         return currentKm;

@@ -4,7 +4,9 @@ import com.vehicle.demo.dto.FitnessReminderDTO;
 import com.vehicle.demo.dto.FitnessRequestDTO;
 import com.vehicle.demo.dto.FitnessResponseDTO;
 import com.vehicle.demo.entity.FitnessCertificate;
+import com.vehicle.demo.entity.Vehicle;
 import com.vehicle.demo.enums.CertificateStatus;
+import com.vehicle.demo.enums.ReminderStatus;
 import com.vehicle.demo.repository.FitnessCertificateRepository;
 import com.vehicle.demo.repository.VehicleRepository;
 import com.vehicle.demo.service.FitnessService;
@@ -22,6 +24,7 @@ import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
 
 @Service
@@ -38,15 +41,15 @@ public class FitnessServiceImpl implements FitnessService {
     @Override
     public FitnessResponseDTO create(FitnessRequestDTO dto) {
 
-        vehicleRepository.findById(dto.getVehicleId())
+        Vehicle vehicle = vehicleRepository.findById(dto.getVehicleId())
                 .orElseThrow(() -> new RuntimeException("Vehicle not found"));
 
-        if (fitnessRepository.findByVehicleId(dto.getVehicleId()).isPresent()) {
+        if (fitnessRepository.findByVehicle_Id(dto.getVehicleId()).isPresent()) {
             throw new RuntimeException("Fitness already exists for this vehicle");
         }
 
         FitnessCertificate cert = new FitnessCertificate();
-        cert.setVehicleId(dto.getVehicleId());
+        cert.setVehicle(vehicle);          // ✅ set vehicle object
         cert.setIssueDate(dto.getIssueDate());
         cert.setExpiryDate(dto.getExpiryDate());
         cert.setCreatedAt(LocalDateTime.now());
@@ -54,11 +57,12 @@ public class FitnessServiceImpl implements FitnessService {
         return mapToDTO(fitnessRepository.save(cert));
     }
 
+
     // ✅ GET
     @Override
     public FitnessResponseDTO getByVehicleId(Long vehicleId) {
 
-        FitnessCertificate cert = fitnessRepository.findByVehicleId(vehicleId)
+        FitnessCertificate cert = fitnessRepository.findByVehicle_Id(vehicleId)
                 .orElseThrow(() -> new RuntimeException("Fitness not found"));
 
         return mapToDTO(cert);
@@ -153,35 +157,45 @@ public class FitnessServiceImpl implements FitnessService {
 
     // ✅ REMINDER
     @Override
-    public List<FitnessReminderDTO> getReminders(int days) {
+    public List<FitnessReminderDTO> getReminders(int thresholdDays) {
 
-        LocalDate today = LocalDate.now();
+        List<Vehicle> vehicles = vehicleRepository.findAll();
 
-        return fitnessRepository.findAll().stream()
-                .map(cert -> {
+        return vehicles.stream()
+                .map(vehicle -> {
 
-                    long remaining = ChronoUnit.DAYS.between(today, cert.getExpiryDate());
+                    FitnessCertificate f = fitnessRepository
+                            .findTopByVehicle_IdOrderByExpiryDateDesc(vehicle.getId());
 
-                    CertificateStatus status;
-                    if (remaining < 0) status = CertificateStatus.EXPIRED;
-                    else if (remaining <= days) status = CertificateStatus.EXPIRING_SOON;
-                    else status = CertificateStatus.VALID;
+                    if (f == null) return null;
 
-                    // 👉 fetch vehicle number
-                    String vehicleNumber = vehicleRepository.findById(cert.getVehicleId())
-                            .map(v -> v.getVehicleNumber())
-                            .orElse("N/A");
+                    long remainingDays = ChronoUnit.DAYS.between(
+                            LocalDate.now(),
+                            f.getExpiryDate()
+                    );
 
-                    return FitnessReminderDTO.builder()
-                            .certificateId(cert.getId())
-                            .vehicleId(cert.getVehicleId())
-                            .vehicleNumber(vehicleNumber)
-                            .expiryDate(cert.getExpiryDate())
-                            .remainingDays(remaining)
+                    ReminderStatus status = calculateStatus(remainingDays, thresholdDays);
+
+                    FitnessReminderDTO dto = FitnessReminderDTO.builder()
+                            .vehicleId(vehicle.getId())
+                            .vehicleNumber(vehicle.getVehicleNumber())
+                            .remainingDays(remainingDays)
+                            .expiryDate(f.getExpiryDate())
                             .status(status)
                             .build();
+
+                    return dto;
                 })
-                .sorted(Comparator.comparing(FitnessReminderDTO::getRemainingDays))
+                .filter(Objects::nonNull)
+                .sorted((a, b) -> {
+
+                    int p1 = getPriority(a.getStatus());
+                    int p2 = getPriority(b.getStatus());
+
+                    if (p1 != p2) return Integer.compare(p1, p2);
+
+                    return Long.compare(a.getRemainingDays(), b.getRemainingDays());
+                })
                 .toList();
     }
     // ✅ DTO MAPPER
@@ -189,7 +203,7 @@ public class FitnessServiceImpl implements FitnessService {
 
         FitnessResponseDTO dto = new FitnessResponseDTO();
         dto.setId(cert.getId());
-        dto.setVehicleId(cert.getVehicleId());
+        dto.setVehicleId(cert.getVehicleId());   // ✅ uses helper method
         dto.setIssueDate(cert.getIssueDate());
         dto.setExpiryDate(cert.getExpiryDate());
 
@@ -198,5 +212,28 @@ public class FitnessServiceImpl implements FitnessService {
         }
 
         return dto;
+    }
+    @Override
+    public FitnessReminderDTO getTopReminder(int thresholdDays) {
+
+        return getReminders(thresholdDays)
+                .stream()
+                .findFirst()
+                .orElse(null);
+    }
+
+    private ReminderStatus calculateStatus(long remainingDays, int threshold) {
+
+        if (remainingDays <= 0) return ReminderStatus.OVERDUE;
+        else if (remainingDays <= threshold) return ReminderStatus.DUE_SOON;
+        else return ReminderStatus.SAFE;
+    }
+
+    private int getPriority(ReminderStatus status) {
+        return switch (status) {
+            case OVERDUE -> 1;
+            case DUE_SOON -> 2;
+            case SAFE -> 3;
+        };
     }
 }

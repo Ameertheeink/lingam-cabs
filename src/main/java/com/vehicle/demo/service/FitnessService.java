@@ -24,4 +24,5 @@ public interface FitnessService {
     String getDocumentType(Long id);
 
     List<FitnessReminderDTO> getReminders(int days);
+    public FitnessReminderDTO getTopReminder(int thresholdDays);
 }
